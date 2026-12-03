@@ -147,9 +147,40 @@ export default function WorkLogsPrintQueue({
                             <span>TO PRINT or PRINTED</span>
                         </h1>
                         <p className="text-sm text-muted-foreground mt-0.5">
-                            Lots checked from Work Logs appear here as <strong>TO PRINT</strong>. Once printed, manually change the dropdown to <strong>PRINTED</strong> and set the <strong>DATE PRINTED</strong>.
+                            Print list for survey plans sent from Work Logs.
                         </p>
                     </div>
+                </div>
+
+                {/* How to use guide */}
+                <div className="rounded-xl border border-border bg-card p-4">
+                    <h2 className="text-sm font-bold text-foreground mb-3">How to use this page</h2>
+                    <ol className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        {[
+                            {
+                                title: 'Lot arrives here',
+                                text: 'Clicking "To Print" on a row in Work Logs adds it below with status TO PRINT.',
+                            },
+                            {
+                                title: 'Print the plan',
+                                text: 'Print the document. Rows marked TO PRINT are listed first.',
+                            },
+                            {
+                                title: 'Mark as printed',
+                                text: 'Change the dropdown to PRINTED and pick the DATE PRINTED. The row turns green.',
+                            },
+                        ].map((step, i) => (
+                            <li key={step.title} className="flex items-start gap-3">
+                                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
+                                    {i + 1}
+                                </span>
+                                <div>
+                                    <p className="text-xs font-semibold text-foreground">{step.title}</p>
+                                    <p className="text-xs text-muted-foreground">{step.text}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
                 </div>
 
                 {/* Summary Cards */}

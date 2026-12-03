@@ -385,7 +385,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                             <span>Work Logs</span>
                         </h1>
                         <p className="text-sm text-muted-foreground mt-0.5">
-                            Company work registry — click the <strong>Check (✓)</strong> button on any row to record it in the <strong>TO PRINT / PRINTED</strong> page.
+                            Track every survey job from intake to completion in one place.
                         </p>
                     </div>
 
@@ -400,32 +400,44 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                     )}
                 </div>
 
-                {/* Staff Note Banner: Work Logs are added/created by the Admin */}
-                <div
-                    className={`flex items-start sm:items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
-                        isAdmin
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200'
-                            : 'border-sky-500/35 bg-sky-500/10 text-sky-950 dark:text-sky-200'
-                    }`}
-                >
-                    <div className="flex items-start sm:items-center gap-2.5">
-                        {isAdmin ? (
-                            <ShieldCheck className="size-4 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
-                        ) : (
-                            <Info className="size-4 text-sky-600 shrink-0 mt-0.5 sm:mt-0" />
-                        )}
-                        <div>
-                            <span className="font-bold">
-                                {isAdmin ? 'Administrator Note: ' : 'Note for Staff: '}
-                            </span>
-                            <span>
-                                All Work Logs (<strong>1. Scheme/Type</strong>, <strong>2. Lot No.</strong>, <strong>3. Location</strong>, and <strong>4. Owner</strong>) are <strong>added and created by the Administrator</strong>.{' '}
-                                {isAdmin
-                                    ? 'Rows are locked in the table to prevent accidental changes — click the "Edit" button on any row to update its details.'
-                                    : 'Rows are locked in the table to prevent accidental changes — click the "Edit" button on any row to update Progress/Status, Plan Completed date, Survey Type, Date of Survey, and DLSD Downloaded.'}
-                            </span>
-                        </div>
+                {/* How to use guide */}
+                <div className="rounded-xl border border-border bg-card p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                        <Info className="size-4 text-emerald-600" />
+                        <h2 className="text-sm font-bold text-foreground">How to use this page</h2>
                     </div>
+                    <ol className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        {[
+                            {
+                                title: isAdmin ? 'Add a job' : 'Admin adds the job',
+                                text: isAdmin
+                                    ? 'Click "Add Work Log" and fill in Scheme/Type, Lot No., Location and Owner.'
+                                    : 'Columns 1–4 (Scheme, Lot No., Location, Owner) are created by the Administrator.',
+                            },
+                            {
+                                title: 'Update progress',
+                                text: 'Use the white dropdowns/date in columns 5, 6 and 9 for quick changes.',
+                            },
+                            {
+                                title: 'Edit other details',
+                                text: 'Click "Edit" on a row to change Survey type and Date of Survey' + (isAdmin ? ', or Columns 1–4.' : '.'),
+                            },
+                            {
+                                title: 'Send to print',
+                                text: 'When the plan is ready, click "To Print". It moves to the TO PRINT / PRINTED page.',
+                            },
+                        ].map((step, i) => (
+                            <li key={step.title} className="flex items-start gap-3">
+                                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
+                                    {i + 1}
+                                </span>
+                                <div>
+                                    <p className="text-xs font-semibold text-foreground">{step.title}</p>
+                                    <p className="text-xs text-muted-foreground">{step.text}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
                 </div>
 
                 {/* Summary Cards */}
@@ -578,6 +590,15 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse min-w-[1400px]">
                             <thead>
+                                <tr className="text-[10px] font-bold uppercase tracking-widest text-center">
+                                    <th colSpan={4} className="py-1.5 bg-slate-800 text-slate-100 border-r border-slate-600">
+                                        Job Details {isAdmin ? '(set by Admin)' : '(set by Admin · read only)'}
+                                    </th>
+                                    <th colSpan={5} className="py-1.5 bg-emerald-700 text-white border-r border-emerald-500">
+                                        Progress Tracking (update as work moves)
+                                    </th>
+                                    <th className="py-1.5 bg-slate-800 text-slate-100">Actions</th>
+                                </tr>
                                 <tr className="border-b border-border bg-emerald-950/90 text-white font-bold uppercase tracking-wider text-[11px]">
                                     <th className="py-3 px-3 min-w-[155px] border-r border-emerald-800/40">
                                         <div className="flex flex-col gap-0.5">

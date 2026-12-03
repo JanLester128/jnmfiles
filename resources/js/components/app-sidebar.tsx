@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BarChart3,
     ClipboardList,
     FolderOpen,
     LayoutDashboard,
@@ -55,6 +56,12 @@ export function AppSidebar() {
             active: url.startsWith('/work-logs/print-queue'),
         },
         {
+            href: '/statistics',
+            label: 'Statistics',
+            icon: BarChart3,
+            active: url.startsWith('/statistics'),
+        },
+        {
             href: '/team',
             label: 'Employee Accounts',
             icon: Users,
@@ -98,6 +105,12 @@ export function AppSidebar() {
             label: 'TO PRINT / PRINTED',
             icon: Printer,
             active: url.startsWith('/work-logs/print-queue'),
+        },
+        {
+            href: '/statistics',
+            label: 'Statistics',
+            icon: BarChart3,
+            active: url.startsWith('/statistics'),
         },
         {
             href: '/drive?starred=1',

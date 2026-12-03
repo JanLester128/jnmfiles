@@ -312,6 +312,10 @@ export function PageSkeleton({ targetUrl = '' }: PageSkeletonProps) {
         return <TeamSkeleton />;
     }
 
+    if (path.startsWith('/statistics')) {
+        return <DashboardSkeleton />;
+    }
+
     return <DashboardSkeleton />;
 }
 

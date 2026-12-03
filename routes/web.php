@@ -10,6 +10,7 @@ use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ShareController;
+use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\WorkLogController;
 use Illuminate\Support\Facades\Route;
@@ -87,6 +88,9 @@ Route::middleware(['auth'])->group(function () {
 
     // Activities & Audit
     Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
+
+    // Statistics & Analytics
+    Route::get('/statistics', [StatisticsController::class, 'index'])->name('statistics.index');
 
     // Work Logs
     Route::get('/work-logs', [WorkLogController::class, 'index'])->name('work-logs.index');

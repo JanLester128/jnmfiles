@@ -95,7 +95,7 @@ export default function Dashboard({
                        ADMINISTRATOR UI
                        ========================================================= */
                     <>
-                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white shadow-sm border border-emerald-800/40">
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-neutral-950 via-neutral-900 to-zinc-800 text-white shadow-sm border border-neutral-800">
                             <div className="flex items-center gap-4">
                                 <img
                                     src="/logo.png"
@@ -104,7 +104,7 @@ export default function Dashboard({
                                 />
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
-                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-100 border border-white/20">
                                             <ShieldCheck className="size-3.5" />
                                             Administrator Console
                                         </span>
@@ -112,7 +112,7 @@ export default function Dashboard({
                                     <h1 className="text-xl sm:text-2xl font-bold tracking-tight uppercase">
                                         A VERDADE DE TIERRA
                                     </h1>
-                                    <p className="text-xs sm:text-sm text-slate-300">
+                                    <p className="text-xs sm:text-sm text-neutral-300">
                                         jnm land surveying services • Manage employee accounts, lock confidential folders, and oversee all files.
                                     </p>
                                 </div>
@@ -121,49 +121,49 @@ export default function Dashboard({
 
                         {/* Admin Stats */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div className="p-4 rounded-xl border bg-card">
+                            <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-card">
                                 <div className="flex items-center justify-between text-muted-foreground">
                                     <span className="text-xs font-medium uppercase tracking-wider">Storage Used</span>
-                                    <HardDrive className="size-4 text-emerald-600" />
+                                    <HardDrive className="size-4 text-neutral-900 dark:text-neutral-100" />
                                 </div>
                                 <div className="mt-2 flex items-baseline gap-1.5">
                                     <span className="text-2xl font-semibold">{formatBytes(stats.total_storage_bytes)}</span>
                                     <span className="text-xs text-muted-foreground">/ {formatBytes(storageLimit)}</span>
                                 </div>
-                                <div className="mt-2 h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                                    <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${Math.max(2, storagePercent)}%` }} />
+                                <div className="mt-2 h-1.5 w-full bg-neutral-200 dark:bg-neutral-800 rounded-full overflow-hidden">
+                                    <div className="h-full bg-neutral-900 dark:bg-neutral-100 rounded-full" style={{ width: `${Math.max(2, storagePercent)}%` }} />
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-xl border bg-card">
+                            <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-card">
                                 <div className="flex items-center justify-between text-muted-foreground">
                                     <span className="text-xs font-medium uppercase tracking-wider">Total Files</span>
-                                    <FileText className="size-4 text-sky-600" />
+                                    <FileText className="size-4 text-neutral-700 dark:text-neutral-300" />
                                 </div>
                                 <div className="mt-2 text-2xl font-semibold">{stats.total_files}</div>
                                 <p className="text-xs text-muted-foreground mt-1">DLSD, XML, DWG, JPG, PNG</p>
                             </div>
 
-                            <div className="p-4 rounded-xl border bg-card">
+                            <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-card">
                                 <div className="flex items-center justify-between text-muted-foreground">
                                     <span className="text-xs font-medium uppercase tracking-wider">Locked by Admin</span>
-                                    <Lock className="size-4 text-rose-600" />
+                                    <Lock className="size-4 text-neutral-900 dark:text-neutral-100" />
                                 </div>
-                                <div className="mt-2 text-2xl font-semibold text-rose-600">
+                                <div className="mt-2 text-2xl font-semibold text-foreground">
                                     {stats.locked_by_admin ?? stats.locked_folders}
                                 </div>
-                                <p className="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1">
+                                <p className="text-xs text-muted-foreground font-medium mt-1">
                                     {stats.locked_folders} folder(s) • {stats.locked_files ?? 0} file(s)
                                 </p>
                             </div>
 
-                            <div className="p-4 rounded-xl border bg-card">
+                            <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-card">
                                 <div className="flex items-center justify-between text-muted-foreground">
                                     <span className="text-xs font-medium uppercase tracking-wider">Employee Accounts</span>
-                                    <Users className="size-4 text-indigo-600" />
+                                    <Users className="size-4 text-neutral-700 dark:text-neutral-300" />
                                 </div>
                                 <div className="mt-2 text-2xl font-semibold">{stats.total_employees}</div>
-                                <p className="text-xs text-emerald-600 font-medium mt-1">
+                                <p className="text-xs text-neutral-600 dark:text-neutral-400 font-medium mt-1">
                                     {stats.active_employees} active • {stats.disabled_employees} disabled
                                 </p>
                             </div>
@@ -261,7 +261,12 @@ export default function Dashboard({
                                     : 'Open any unlocked folder to upload files or create subfolders. Locked folders cannot be opened.'}
                             </p>
                         </div>
-                        <Link href="/drive" className="text-xs font-semibold text-emerald-600 hover:underline">
+                        <Link
+                            href="/drive"
+                            className={`text-xs font-semibold hover:underline ${
+                                isAdmin ? 'text-neutral-900 dark:text-neutral-100' : 'text-sky-600'
+                            }`}
+                        >
                             View All in My Files →
                         </Link>
                     </div>
@@ -292,7 +297,12 @@ export default function Dashboard({
                 <div className="space-y-3">
                     <div className="flex items-center justify-between">
                         <h2 className="text-base font-semibold">Recent Files</h2>
-                        <Link href="/drive" className="text-xs font-semibold text-emerald-600 hover:underline">
+                        <Link
+                            href="/drive"
+                            className={`text-xs font-semibold hover:underline ${
+                                isAdmin ? 'text-neutral-900 dark:text-neutral-100' : 'text-sky-600'
+                            }`}
+                        >
                             Open My Files →
                         </Link>
                     </div>
@@ -354,7 +364,13 @@ export default function Dashboard({
                         </div>
                     ) : (
                         <div className="flex flex-col items-center justify-center text-center py-12 px-4 rounded-xl border border-dashed bg-card">
-                            <div className="size-12 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-3">
+                            <div
+                                className={`size-12 rounded-full flex items-center justify-center mb-3 ${
+                                    isAdmin
+                                        ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100'
+                                        : 'bg-sky-500/10 text-sky-600'
+                                }`}
+                            >
                                 <UploadCloud className="size-6" />
                             </div>
                             <h3 className="text-sm font-semibold">No files uploaded yet</h3>

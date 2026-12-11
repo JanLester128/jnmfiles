@@ -381,7 +381,11 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-                            <ClipboardList className="size-6 text-emerald-600" />
+                            <ClipboardList
+                                className={`size-6 ${
+                                    isAdmin ? 'text-neutral-900 dark:text-neutral-100' : 'text-sky-600'
+                                }`}
+                            />
                             <span>Work Logs</span>
                         </h1>
                         <p className="text-sm text-muted-foreground mt-0.5">
@@ -392,7 +396,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                     {isAdmin && (
                         <Button
                             onClick={openAddModal}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shadow-xs"
+                            className="bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-950 gap-2 shadow-xs"
                         >
                             <Plus className="size-4" />
                             <span>Add Work Log</span>
@@ -403,7 +407,11 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                 {/* How to use guide */}
                 <div className="rounded-xl border border-border bg-card p-4">
                     <div className="flex items-center gap-2 mb-3">
-                        <Info className="size-4 text-emerald-600" />
+                        <Info
+                            className={`size-4 ${
+                                isAdmin ? 'text-neutral-900 dark:text-neutral-100' : 'text-sky-600'
+                            }`}
+                        />
                         <h2 className="text-sm font-bold text-foreground">How to use this page</h2>
                     </div>
                     <ol className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -428,7 +436,11 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                             },
                         ].map((step, i) => (
                             <li key={step.title} className="flex items-start gap-3">
-                                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
+                                <span
+                                    className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
+                                        isAdmin ? 'bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-950' : 'bg-sky-600'
+                                    }`}
+                                >
                                     {i + 1}
                                 </span>
                                 <div>
@@ -588,52 +600,47 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                 {/* Main 9-Column Work Logs Table */}
                 <div className="rounded-xl border border-border bg-card shadow-2xs overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs border-collapse min-w-[1400px]">
+                        <table className="w-full text-left text-[11px] border-collapse">
                             <thead>
-                                <tr className="text-[10px] font-bold uppercase tracking-widest text-center">
-                                    <th colSpan={4} className="py-1.5 bg-slate-800 text-slate-100 border-r border-slate-600">
-                                        Job Details {isAdmin ? '(set by Admin)' : '(set by Admin · read only)'}
+                                <tr className="text-[10px] font-bold uppercase tracking-wider text-center">
+                                    <th colSpan={4} className="py-1 bg-neutral-900 text-white border-r border-neutral-700">
+                                        Job Details {isAdmin ? '(Admin)' : '(Admin · Read Only)'}
                                     </th>
-                                    <th colSpan={5} className="py-1.5 bg-emerald-700 text-white border-r border-emerald-500">
-                                        Progress Tracking (update as work moves)
+                                    <th colSpan={5} className="py-1 bg-neutral-700 text-white border-r border-neutral-600">
+                                        Progress Tracking
                                     </th>
-                                    <th className="py-1.5 bg-slate-800 text-slate-100">Actions</th>
+                                    <th className="py-1 bg-neutral-900 text-white">Actions</th>
                                 </tr>
-                                <tr className="border-b border-border bg-emerald-950/90 text-white font-bold uppercase tracking-wider text-[11px]">
-                                    <th className="py-3 px-3 min-w-[155px] border-r border-emerald-800/40">
-                                        <div className="flex flex-col gap-0.5">
-                                            <span>1. SCHEME / TYPE</span>
-                                            <span className="text-[9px] font-normal text-emerald-300/90 normal-case">
-                                                SCHEME • SURVEY RETURN • SKETCH • OTHERS
-                                            </span>
-                                        </div>
+                                <tr className="border-b border-border bg-neutral-800 text-white font-bold uppercase tracking-wide text-[10px] leading-tight">
+                                    <th className="py-2 px-2 border-r border-neutral-700 whitespace-nowrap">
+                                        1. SCHEME / TYPE
                                     </th>
-                                    <th className="py-3 px-3 min-w-[135px] border-r border-emerald-800/40">
+                                    <th className="py-2 px-2 border-r border-neutral-700 whitespace-nowrap">
                                         2. LOT NO.
                                     </th>
-                                    <th className="py-3 px-3 min-w-[175px] border-r border-emerald-800/40">
+                                    <th className="py-2 px-2 border-r border-neutral-700">
                                         3. LOCATION
                                     </th>
-                                    <th className="py-3 px-3 min-w-[165px] border-r border-emerald-800/40">
+                                    <th className="py-2 px-2 border-r border-neutral-700">
                                         4. OWNER
                                     </th>
-                                    <th className="py-3 px-3 min-w-[155px] border-r border-emerald-800/40">
+                                    <th className="py-2 px-2 border-r border-neutral-700">
                                         5. PROGRESS / STATUS
                                     </th>
-                                    <th className="py-3 px-3 min-w-[145px] border-r border-emerald-800/40">
+                                    <th className="py-2 px-2 border-r border-neutral-700">
                                         6. PLAN COMPLETED
                                     </th>
-                                    <th className="py-3 px-3 min-w-[185px] border-r border-emerald-800/40">
+                                    <th className="py-2 px-2 border-r border-neutral-700">
                                         7. SURVEY
                                     </th>
-                                    <th className="py-3 px-3 min-w-[145px] border-r border-emerald-800/40">
+                                    <th className="py-2 px-2 border-r border-neutral-700">
                                         8. DATE OF SURVEY
                                     </th>
-                                    <th className="py-3 px-3 min-w-[135px] border-r border-emerald-800/40">
+                                    <th className="py-2 px-2 border-r border-neutral-700">
                                         9. DLSD DOWNLOADED
                                     </th>
-                                    <th className="py-3 px-3 text-right min-w-[215px] whitespace-nowrap">
-                                        ACTIONS (✓ TO PRINT / EDIT)
+                                    <th className="py-2 px-2 text-right whitespace-nowrap">
+                                        ACTIONS
                                     </th>
                                 </tr>
                             </thead>
@@ -641,7 +648,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                             <tbody className="divide-y divide-border">
                                 {filteredLogs.length === 0 ? (
                                     <tr>
-                                        <td colSpan={10} className="py-12 text-center text-muted-foreground">
+                                        <td colSpan={10} className="py-10 text-center text-muted-foreground">
                                             <div className="flex flex-col items-center justify-center gap-2">
                                                 <FileCheck2 className="size-8 text-muted-foreground/50" />
                                                 <p className="text-sm font-medium text-foreground">
@@ -662,20 +669,20 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                             className="hover:bg-muted/40 transition-colors group"
                                         >
                                             {/* 1st Column: SCHEME / TYPE (Read-only badge in table; editable via Edit button) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60 whitespace-nowrap">
-                                                <div className="flex flex-col gap-1">
+                                            <td className="py-2 px-2 border-r border-border/60 whitespace-nowrap">
+                                                <div className="flex flex-col gap-0.5">
                                                     <span
-                                                        className={`inline-flex items-center w-fit px-2.5 py-1 rounded-md border text-xs font-bold whitespace-nowrap ${getWorkTypeBadgeClass(
+                                                        className={`inline-flex items-center w-fit px-2 py-0.5 rounded border text-[10px] font-bold whitespace-nowrap ${getWorkTypeBadgeClass(
                                                             log.work_type
                                                         )}`}
                                                     >
                                                         {log.work_type}
                                                     </span>
                                                     {!isAdmin && (
-                                                        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground font-medium">
-                                                            <ShieldCheck className="size-3 text-emerald-600 shrink-0" />
+                                                        <span className="inline-flex items-center gap-1 text-[9px] text-muted-foreground font-medium">
+                                                            <ShieldCheck className="size-2.5 text-emerald-600 shrink-0" />
                                                             <span>
-                                                                Added by Admin
+                                                                By Admin
                                                                 {log.creator?.name ? ` (${log.creator.name})` : ''}
                                                             </span>
                                                         </span>
@@ -684,7 +691,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                             </td>
 
                                             {/* 2nd Column: LOT No. (Read-only in table; editable via Edit button) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60 font-semibold text-foreground">
+                                            <td className="py-2 px-2 border-r border-border/60 font-semibold text-foreground max-w-[110px] break-words">
                                                 {log.lot_no ? (
                                                     <span>{log.lot_no}</span>
                                                 ) : (
@@ -693,7 +700,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                             </td>
 
                                             {/* 3rd Column: LOCATION (Read-only in table; editable via Edit button) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60 text-foreground">
+                                            <td className="py-2 px-2 border-r border-border/60 text-foreground max-w-[140px] break-words">
                                                 {log.location ? (
                                                     <span>{log.location}</span>
                                                 ) : (
@@ -702,7 +709,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                             </td>
 
                                             {/* 4th Column: Owner (Read-only in table; editable via Edit button) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60 font-medium text-foreground">
+                                            <td className="py-2 px-2 border-r border-border/60 font-medium text-foreground max-w-[130px] break-words">
                                                 {log.owner ? (
                                                     <span>{log.owner}</span>
                                                 ) : (
@@ -711,7 +718,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                             </td>
 
                                             {/* 5th Column: Progress/Status (Quick-editable dropdown, plain white with stroke) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60">
+                                            <td className="py-2 px-1.5 border-r border-border/60">
                                                 <select
                                                     aria-label={`Progress status for ${log.lot_no || log.id}`}
                                                     value={log.progress_status}
@@ -722,7 +729,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                                             e.target.value
                                                         )
                                                     }
-                                                    className="w-full h-8 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600 px-2.5 text-xs font-medium text-slate-900 dark:text-slate-100 cursor-pointer shadow-2xs transition-colors focus:outline-none focus:border-slate-600 focus:ring-2 focus:ring-slate-400/30"
+                                                    className="w-full min-w-[98px] h-7 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600 px-1.5 text-[11px] font-medium text-slate-900 dark:text-slate-100 cursor-pointer shadow-2xs transition-colors focus:outline-none focus:border-slate-600 focus:ring-2 focus:ring-slate-400/30"
                                                 >
                                                     {progressStatuses.map((s) => (
                                                         <option
@@ -737,7 +744,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                             </td>
 
                                             {/* 6th Column: Plan Completed (Quick-editable date input, plain white with stroke) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60 font-mono text-xs">
+                                            <td className="py-2 px-1.5 border-r border-border/60 font-mono">
                                                 <input
                                                     type="date"
                                                     aria-label={`Plan completed date for ${log.lot_no || log.id}`}
@@ -749,21 +756,21 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                                             e.target.value
                                                         )
                                                     }
-                                                    className="w-full h-8 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600 px-2 text-xs font-mono font-medium text-slate-900 dark:text-slate-100 cursor-pointer shadow-2xs transition-colors focus:outline-none focus:border-slate-600 focus:ring-2 focus:ring-slate-400/30"
+                                                    className="w-full min-w-[108px] h-7 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600 px-1.5 text-[11px] font-mono font-medium text-slate-900 dark:text-slate-100 cursor-pointer shadow-2xs transition-colors focus:outline-none focus:border-slate-600 focus:ring-2 focus:ring-slate-400/30"
                                                 />
                                             </td>
 
                                             {/* 7th Column: SURVEY (Locked badge in table; editable via Edit button) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60">
-                                                <span className="inline-flex items-center rounded-md border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 text-xs font-bold text-sky-900 dark:text-sky-200">
+                                            <td className="py-2 px-1.5 border-r border-border/60">
+                                                <span className="inline-flex items-center rounded border border-sky-500/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-bold text-sky-900 dark:text-sky-200 whitespace-nowrap">
                                                     {log.survey_type}
                                                 </span>
                                             </td>
 
                                             {/* 8th Column: DATE OF SURVEY (Locked date badge in table; editable via Edit button) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60 font-mono text-xs">
+                                            <td className="py-2 px-1.5 border-r border-border/60 font-mono whitespace-nowrap">
                                                 {log.date_of_survey ? (
-                                                    <span className="inline-flex items-center rounded-md border border-sky-500/40 bg-sky-50 dark:bg-sky-950/60 px-2.5 py-1 font-semibold text-sky-900 dark:text-sky-200">
+                                                    <span className="inline-flex items-center rounded border border-sky-500/40 bg-sky-50 dark:bg-sky-950/60 px-1.5 py-0.5 text-[11px] font-semibold text-sky-900 dark:text-sky-200">
                                                         {log.date_of_survey}
                                                     </span>
                                                 ) : (
@@ -774,7 +781,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                             </td>
 
                                             {/* 9th Column: DLSD DOWNLOADED (Quick-editable Yes/No dropdown, plain white with stroke) */}
-                                            <td className="py-2.5 px-3 border-r border-border/60">
+                                            <td className="py-2 px-1.5 border-r border-border/60">
                                                 <select
                                                     aria-label={`DLSD downloaded for ${log.lot_no || log.id}`}
                                                     value={log.dlsd_downloaded}
@@ -785,7 +792,7 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                                             e.target.value
                                                         )
                                                     }
-                                                    className="w-full h-8 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600 px-2.5 text-xs font-medium text-slate-900 dark:text-slate-100 cursor-pointer shadow-2xs transition-colors focus:outline-none focus:border-slate-600 focus:ring-2 focus:ring-slate-400/30"
+                                                    className="w-full min-w-[60px] h-7 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600 px-1.5 text-[11px] font-medium text-slate-900 dark:text-slate-100 cursor-pointer shadow-2xs transition-colors focus:outline-none focus:border-slate-600 focus:ring-2 focus:ring-slate-400/30"
                                                 >
                                                     {dlsdOptions.map((d) => (
                                                         <option
@@ -800,13 +807,13 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                             </td>
 
                                             {/* Actions (Check to send to TO PRINT / PRINTED + Edit button + Delete) */}
-                                            <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                                                <div className="inline-flex items-center justify-end gap-1.5 flex-nowrap">
+                                            <td className="py-2 px-2 text-right whitespace-nowrap">
+                                                <div className="inline-flex items-center justify-end gap-1 flex-nowrap">
                                                     {log.print_status ? (
                                                         <Link
                                                             href="/work-logs/print-queue"
                                                             title="View in TO PRINT / PRINTED page"
-                                                            className={`inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-md border text-[11px] font-semibold leading-none whitespace-nowrap shrink-0 transition-colors ${
+                                                            className={`inline-flex items-center justify-center gap-1 h-7 px-2 rounded border text-[10px] font-semibold leading-none whitespace-nowrap shrink-0 transition-colors ${
                                                                 log.print_status === 'PRINTED'
                                                                     ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
                                                                     : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
@@ -821,10 +828,10 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                                             size="sm"
                                                             variant="outline"
                                                             onClick={() => handleSendToPrint(log)}
-                                                            className="h-7 px-2.5 text-[11px] font-semibold leading-none gap-1 whitespace-nowrap shrink-0 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15"
+                                                            className="h-7 px-2 text-[10px] font-semibold leading-none gap-1 whitespace-nowrap shrink-0 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15"
                                                             title="Record this Lot No. in TO PRINT / PRINTED page"
                                                         >
-                                                            <Check className="size-3.5 shrink-0" />
+                                                            <Check className="size-3 shrink-0" />
                                                             <span>To Print</span>
                                                         </Button>
                                                     )}
@@ -834,10 +841,10 @@ export default function WorkLogsIndex({ workLogs = [], options }: WorkLogsPagePr
                                                         size="sm"
                                                         variant="outline"
                                                         onClick={() => openEditModal(log)}
-                                                        className="h-7 px-2.5 text-[11px] font-semibold leading-none gap-1 whitespace-nowrap shrink-0 border-sky-500/50 text-sky-700 dark:text-sky-300 hover:bg-sky-500/15"
+                                                        className="h-7 px-2 text-[10px] font-semibold leading-none gap-1 whitespace-nowrap shrink-0 border-sky-500/50 text-sky-700 dark:text-sky-300 hover:bg-sky-500/15"
                                                         title="Click to edit this Work Log entry"
                                                     >
-                                                        <Edit2 className="size-3.5 shrink-0" />
+                                                        <Edit2 className="size-3 shrink-0" />
                                                         <span>Edit</span>
                                                     </Button>
                                                     {isAdmin && (

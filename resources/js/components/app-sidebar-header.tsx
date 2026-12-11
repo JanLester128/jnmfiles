@@ -25,7 +25,7 @@ export function AppSidebarHeader({
                     <div
                         className={`hidden sm:flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
                             isAdmin
-                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                ? 'bg-neutral-100 text-neutral-900 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-100 dark:border-neutral-700'
                                 : 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30'
                         }`}
                     >

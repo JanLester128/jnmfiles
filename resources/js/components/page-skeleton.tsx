@@ -141,11 +141,11 @@ function WorkLogsTableSkeleton({ isPrintQueue = false }: { isPrintQueue?: boolea
 
             {/* Table Skeleton */}
             <div className="rounded-xl border border-border bg-card shadow-2xs overflow-hidden">
-                <div className="border-b border-border bg-emerald-950/85 px-3 py-3.5 grid grid-cols-9 gap-3">
+                <div className="border-b border-border bg-neutral-900 px-3 py-3.5 grid grid-cols-9 gap-3">
                     {Array.from({ length: 9 }).map((_, i) => (
                         <Skeleton
                             key={i}
-                            className="h-4 w-full bg-emerald-800/60 dark:bg-emerald-800/60"
+                            className="h-4 w-full bg-neutral-700/70 dark:bg-neutral-700/70"
                         />
                     ))}
                 </div>

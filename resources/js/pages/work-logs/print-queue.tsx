@@ -143,7 +143,7 @@ export default function WorkLogsPrintQueue({
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-                            <Printer className="size-6 text-emerald-600" />
+                            <Printer className="size-6 text-neutral-900 dark:text-neutral-100" />
                             <span>TO PRINT or PRINTED</span>
                         </h1>
                         <p className="text-sm text-muted-foreground mt-0.5">
@@ -171,7 +171,7 @@ export default function WorkLogsPrintQueue({
                             },
                         ].map((step, i) => (
                             <li key={step.title} className="flex items-start gap-3">
-                                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
+                                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-950 text-[11px] font-bold text-white">
                                     {i + 1}
                                 </span>
                                 <div>
@@ -276,29 +276,29 @@ export default function WorkLogsPrintQueue({
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse min-w-[1050px]">
                             <thead>
-                                <tr className="border-b border-border bg-emerald-950/90 text-white font-bold uppercase tracking-wider text-[11px]">
-                                    <th className="py-3 px-3 min-w-[140px] border-r border-emerald-800/40">
+                                <tr className="border-b border-border bg-neutral-900 text-white font-bold uppercase tracking-wider text-[11px]">
+                                    <th className="py-3 px-3 min-w-[140px] border-r border-neutral-700">
                                         SCHEME / TYPE
                                     </th>
-                                    <th className="py-3 px-3 min-w-[130px] border-r border-emerald-800/40">
+                                    <th className="py-3 px-3 min-w-[130px] border-r border-neutral-700">
                                         LOT NO.
                                     </th>
-                                    <th className="py-3 px-3 min-w-[170px] border-r border-emerald-800/40">
+                                    <th className="py-3 px-3 min-w-[170px] border-r border-neutral-700">
                                         LOCATION
                                     </th>
-                                    <th className="py-3 px-3 min-w-[160px] border-r border-emerald-800/40">
+                                    <th className="py-3 px-3 min-w-[160px] border-r border-neutral-700">
                                         OWNER
                                     </th>
-                                    <th className="py-3 px-3 min-w-[155px] border-r border-emerald-800/40">
+                                    <th className="py-3 px-3 min-w-[155px] border-r border-neutral-700">
                                         SURVEY
                                     </th>
-                                    <th className="py-3 px-3 min-w-[135px] border-r border-emerald-800/40">
+                                    <th className="py-3 px-3 min-w-[135px] border-r border-neutral-700">
                                         PLAN COMPLETED
                                     </th>
-                                    <th className="py-3 px-3 min-w-[165px] border-r border-emerald-800/40">
+                                    <th className="py-3 px-3 min-w-[165px] border-r border-neutral-700">
                                         TO PRINT / PRINTED
                                     </th>
-                                    <th className="py-3 px-3 min-w-[155px] border-r border-emerald-800/40">
+                                    <th className="py-3 px-3 min-w-[155px] border-r border-neutral-700">
                                         DATE PRINTED
                                     </th>
                                     <th className="py-3 px-3 text-right min-w-[90px]">

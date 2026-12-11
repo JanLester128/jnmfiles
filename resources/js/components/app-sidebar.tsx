@@ -138,7 +138,7 @@ export function AppSidebar() {
                 {/* Role Mode Indicator */}
                 <div className="px-2 pt-1 group-data-[collapsible=icon]:hidden">
                     {isAdmin ? (
-                        <div className="flex items-center gap-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <div className="flex items-center gap-2 rounded-lg bg-neutral-900 border border-neutral-800 px-2.5 py-1.5 text-[11px] font-bold text-white dark:bg-neutral-100 dark:border-neutral-300 dark:text-neutral-950">
                             <ShieldCheck className="size-3.5 shrink-0" />
                             <span>ADMINISTRATOR CONSOLE</span>
                         </div>

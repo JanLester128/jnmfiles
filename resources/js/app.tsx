@@ -32,7 +32,7 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#059669',
+        color: '#171717',
         showSpinner: false,
     },
 });

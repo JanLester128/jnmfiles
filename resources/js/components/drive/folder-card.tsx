@@ -184,7 +184,18 @@ export default function FolderCard({
                     </p>
                     <div className="mt-0.5 flex items-center gap-2 flex-wrap">
                         <span className="text-xs text-muted-foreground whitespace-nowrap">
-                            {folder.files_count ?? 0} {(folder.files_count ?? 0) === 1 ? 'file' : 'files'}
+                            {(() => {
+                                const subfoldersCount = folder.subfolders_count ?? 0;
+                                const filesCount = folder.files_count ?? 0;
+                                const parts: string[] = [];
+                                if (subfoldersCount > 0) {
+                                    parts.push(`${subfoldersCount} ${subfoldersCount === 1 ? 'folder' : 'folders'}`);
+                                }
+                                if (filesCount > 0 || subfoldersCount === 0) {
+                                    parts.push(`${filesCount} ${filesCount === 1 ? 'file' : 'files'}`);
+                                }
+                                return parts.join(' • ');
+                            })()}
                         </span>
                         {folder.is_locked && (
                             <span className="inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-none bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">

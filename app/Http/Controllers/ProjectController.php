@@ -190,7 +190,10 @@ class ProjectController extends Controller
 
         $projectFolders = Folder::where('project_id', $project->id)
             ->where('is_trashed', false)
-            ->withCount('files')
+            ->withCount([
+                'files' => fn ($q) => $q->where('is_trashed', false),
+                'children as subfolders_count' => fn ($q) => $q->where('is_trashed', false),
+            ])
             ->get();
 
         $storageUsed = (int) File::where('project_id', $project->id)->where('is_trashed', false)->sum('size_bytes');

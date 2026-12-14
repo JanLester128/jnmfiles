@@ -89,7 +89,10 @@ class DashboardController extends Controller
 
         // 3. Top-level Folders for quick workspace browsing
         $rootFolders = Folder::with(['locker:id,name'])
-            ->withCount('files')
+            ->withCount([
+                'files' => fn ($q) => $q->where('is_trashed', false),
+                'children as subfolders_count' => fn ($q) => $q->where('is_trashed', false),
+            ])
             ->where('is_trashed', false)
             ->whereNull('parent_id')
             ->orderBy('name')

@@ -158,7 +158,18 @@ export default function FileListTable({
                                 </td>
 
                                 <td className="py-2.5 px-4 text-xs text-muted-foreground whitespace-nowrap">
-                                    {folder.files_count ?? 0} {(folder.files_count ?? 0) === 1 ? 'file' : 'files'}
+                                    {(() => {
+                                        const subfoldersCount = folder.subfolders_count ?? 0;
+                                        const filesCount = folder.files_count ?? 0;
+                                        const parts: string[] = [];
+                                        if (subfoldersCount > 0) {
+                                            parts.push(`${subfoldersCount} ${subfoldersCount === 1 ? 'folder' : 'folders'}`);
+                                        }
+                                        if (filesCount > 0 || subfoldersCount === 0) {
+                                            parts.push(`${filesCount} ${filesCount === 1 ? 'file' : 'files'}`);
+                                        }
+                                        return parts.join(' • ');
+                                    })()}
                                 </td>
 
                                 <td className="py-2.5 px-4 text-xs">

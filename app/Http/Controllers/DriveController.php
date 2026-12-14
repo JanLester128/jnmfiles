@@ -66,7 +66,10 @@ class DriveController extends Controller
 
         // Folders Query
         $foldersQuery = Folder::with(['creator:id,name', 'locker:id,name', 'project:id,code,name'])
-            ->withCount('files');
+            ->withCount([
+                'files' => fn ($q) => $q->where('is_trashed', false),
+                'children as subfolders_count' => fn ($q) => $q->where('is_trashed', false),
+            ]);
 
         // Files Query
         $filesQuery = File::with([

@@ -70,6 +70,7 @@ export interface FolderItem {
     is_trashed: boolean;
     trashed_at: string | null;
     files_count?: number;
+    subfolders_count?: number;
     creator?: User;
     locker?: User;
     project?: { id: number; code: string; name: string };

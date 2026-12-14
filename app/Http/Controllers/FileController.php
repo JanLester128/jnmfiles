@@ -7,6 +7,8 @@ use App\Models\File;
 use App\Models\FileVersion;
 use App\Models\Folder;
 use App\Models\Tag;
+use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -311,7 +313,10 @@ class FileController extends Controller
             projectId: $file->project_id
         );
 
-        return Storage::disk($file->disk)->download($file->file_path, $file->original_filename);
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk($file->disk);
+
+        return $disk->download($file->file_path, $file->original_filename);
     }
 
     /**
@@ -342,7 +347,10 @@ class FileController extends Controller
             ]);
         }
 
-        return Storage::disk($file->disk)->response($file->file_path, $file->name);
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk($file->disk);
+
+        return $disk->response($file->file_path, $file->name);
     }
 
     /**
@@ -592,6 +600,7 @@ class FileController extends Controller
      */
     public function lock(Request $request, File $file): RedirectResponse
     {
+        /** @var User|null $user */
         $user = Auth::user();
         abort_unless($user && $user->isAdmin(), 403, 'Only administrators can lock files.');
 
@@ -623,6 +632,7 @@ class FileController extends Controller
      */
     public function unlock(File $file): RedirectResponse
     {
+        /** @var User|null $user */
         $user = Auth::user();
         abort_unless($user && $user->isAdmin(), 403, 'Only administrators can unlock files.');
 

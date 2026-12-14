@@ -186,6 +186,12 @@ class File extends Model
             'csv' => 'raw_survey',
             'txt' => 'raw_survey',
             'asc' => 'raw_survey',
+            'trx' => 'raw_survey',
+            't01' => 'raw_survey',
+            't02' => 'raw_survey',
+            't04' => 'raw_survey',
+            'r00' => 'raw_survey',
+            'tps' => 'raw_survey',
 
             // Documents
             'pdf' => 'document',

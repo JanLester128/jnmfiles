@@ -114,6 +114,7 @@ export default function UploadFolderModal({
     const [batches, setBatches] = useState<QueuedFolderBatch[]>([]);
     const [isDragging, setIsDragging] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [uploadStatus, setUploadStatus] = useState('');
     const folderInputRef = useRef<HTMLInputElement>(null);
 
     const mergeBatches = (incoming: QueuedFolderBatch[]) => {
@@ -228,7 +229,28 @@ export default function UploadFolderModal({
     const totalFiles = batches.reduce((sum, b) => sum + b.files.length, 0);
     const totalFolders = batches.reduce((sum, b) => sum + b.folderPaths.length, 0);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const postUploadBatch = (formData: FormData): Promise<{ error?: string; success?: string }> => {
+        return new Promise((resolve, reject) => {
+            router.post('/files/upload', formData, {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: (page) => {
+                    const flash = (page.props as any).flash as { success?: string; error?: string } | undefined;
+                    if (flash?.error) {
+                        resolve({ error: flash.error });
+                        return;
+                    }
+                    resolve({ success: flash?.success });
+                },
+                onError: (errors) => {
+                    const firstError = Object.values(errors)[0] as string;
+                    reject(new Error(firstError || 'Folder upload failed.'));
+                },
+            });
+        });
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (batches.length === 0) {
             toast.error('Please add or drop at least one folder to upload.');
@@ -236,52 +258,98 @@ export default function UploadFolderModal({
         }
 
         setIsUploading(true);
-        const formData = new FormData();
 
-        batches.forEach((batch) => {
-            batch.folderPaths.forEach((folderPath) => {
-                formData.append('empty_folders[]', folderPath);
-            });
-            batch.files.forEach(({ file, relativePath }) => {
-                formData.append('files[]', file);
-                formData.append('relative_paths[]', relativePath);
-            });
-        });
-
-        if (currentFolderId) {
-            formData.append('folder_id', currentFolderId.toString());
-        }
-        if (currentProjectId) {
-            formData.append('project_id', currentProjectId.toString());
-        }
-
-        router.post('/files/upload', formData, {
-            preserveScroll: true,
-            onSuccess: (page) => {
-                const flash = (page.props as any).flash as { success?: string; error?: string } | undefined;
-                setIsUploading(false);
-
-                if (flash?.error) {
-                    toast.error(flash.error);
-                    return;
+        try {
+            // Step 1: Create all folders & nested subfolders (including empty subfolders)
+            const allFolderPaths = batches.flatMap((b) => b.folderPaths);
+            if (allFolderPaths.length > 0) {
+                setUploadStatus(`Creating ${allFolderPaths.length} folder(s)...`);
+                const folderForm = new FormData();
+                allFolderPaths.forEach((folderPath) => {
+                    folderForm.append('empty_folders[]', folderPath);
+                });
+                if (currentFolderId) {
+                    folderForm.append('folder_id', currentFolderId.toString());
+                }
+                if (currentProjectId) {
+                    folderForm.append('project_id', currentProjectId.toString());
                 }
 
-                notifyMascot({
-                    variant: 'success',
-                    title: batches.length === 1 ? 'Folder uploaded!' : 'Folders uploaded!',
-                    message:
-                        flash?.success ??
-                        `Uploaded ${batches.length} folder(s) (${totalFolders} total folders, ${totalFiles} files)${currentFolderName ? ` into ${currentFolderName}` : ''}.`,
+                const folderRes = await postUploadBatch(folderForm);
+                if (folderRes.error) {
+                    toast.error(folderRes.error);
+                    setIsUploading(false);
+                    setUploadStatus('');
+                    return;
+                }
+            }
+
+            // Step 2: Upload all files in safe chunks (max 10 files or ~20 MB per request)
+            // so PHP's max_file_uploads / post_max_size never drops subfolder files or large .trx files
+            const allFiles = batches.flatMap((b) => b.files);
+            const fileChunks: QueuedFile[][] = [];
+            let currentChunk: QueuedFile[] = [];
+            let currentBytes = 0;
+            const MAX_FILES_PER_CHUNK = 10;
+            const MAX_BYTES_PER_CHUNK = 20 * 1024 * 1024; // 20 MB
+
+            for (const item of allFiles) {
+                const wouldExceedFiles = currentChunk.length >= MAX_FILES_PER_CHUNK;
+                const wouldExceedBytes = currentChunk.length > 0 && currentBytes + item.file.size > MAX_BYTES_PER_CHUNK;
+
+                if (wouldExceedFiles || wouldExceedBytes) {
+                    fileChunks.push(currentChunk);
+                    currentChunk = [];
+                    currentBytes = 0;
+                }
+
+                currentChunk.push(item);
+                currentBytes += item.file.size;
+            }
+            if (currentChunk.length > 0) {
+                fileChunks.push(currentChunk);
+            }
+
+            for (let i = 0; i < fileChunks.length; i++) {
+                const chunk = fileChunks[i];
+                setUploadStatus(`Uploading files (batch ${i + 1} of ${fileChunks.length})...`);
+
+                const chunkForm = new FormData();
+                chunk.forEach(({ file, relativePath }) => {
+                    chunkForm.append('files[]', file);
+                    chunkForm.append('relative_paths[]', relativePath);
                 });
-                setBatches([]);
-                onClose();
-            },
-            onError: (errors) => {
-                setIsUploading(false);
-                const firstError = Object.values(errors)[0] as string;
-                toast.error(firstError || 'Folder upload failed.');
-            },
-        });
+                if (currentFolderId) {
+                    chunkForm.append('folder_id', currentFolderId.toString());
+                }
+                if (currentProjectId) {
+                    chunkForm.append('project_id', currentProjectId.toString());
+                }
+
+                const res = await postUploadBatch(chunkForm);
+                if (res.error) {
+                    toast.error(res.error);
+                    setIsUploading(false);
+                    setUploadStatus('');
+                    return;
+                }
+            }
+
+            notifyMascot({
+                variant: 'success',
+                title: batches.length === 1 ? 'Folder uploaded!' : 'Folders uploaded!',
+                message: `Uploaded ${batches.length} folder(s) (${totalFolders} total folders, ${totalFiles} files)${currentFolderName ? ` into ${currentFolderName}` : ''}.`,
+            });
+            setBatches([]);
+            setIsUploading(false);
+            setUploadStatus('');
+            router.reload({ only: ['folders', 'files'] });
+            onClose();
+        } catch (err) {
+            setIsUploading(false);
+            setUploadStatus('');
+            toast.error(err instanceof Error ? err.message : 'Folder upload failed.');
+        }
     };
 
     const handleClose = () => {
@@ -419,7 +487,7 @@ export default function UploadFolderModal({
                             {isUploading ? (
                                 <>
                                     <Loader2 className="size-4 animate-spin" />
-                                    <span>Uploading...</span>
+                                    <span>{uploadStatus || 'Uploading...'}</span>
                                 </>
                             ) : (
                                 <>

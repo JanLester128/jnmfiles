@@ -85,7 +85,11 @@ export default function DrivePage({
     const [moveItem, setMoveItem] = useState<{ item: FileItem | FolderItem; type: 'file' | 'folder' } | null>(null);
     const [renameItem, setRenameItem] = useState<{ item: FileItem | FolderItem; type: 'file' | 'folder' } | null>(null);
     const [lockedItemAlert, setLockedItemAlert] = useState<{ name: string; type: 'file' | 'folder'; reason?: string | null } | null>(null);
-    const [showAllFiles, setShowAllFiles] = useState(false);
+    const [showAllFiles, setShowAllFiles] = useState(Boolean(currentFolder));
+
+    useEffect(() => {
+        setShowAllFiles(Boolean(currentFolder));
+    }, [currentFolder?.id]);
 
     const visibleFiles = showAllFiles ? files : [];
 

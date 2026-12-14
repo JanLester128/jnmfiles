@@ -2,13 +2,14 @@ import { router } from '@inertiajs/react';
 import {
     ArrowUpDown,
     FolderPlus,
+    FolderUp,
     LayoutGrid,
     List,
     Search,
     UploadCloud,
     X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -34,11 +35,13 @@ interface ToolbarProps {
         view?: string;
     };
     onOpenUpload: () => void;
+    onUploadFolder?: (files: FileList) => void;
     onOpenNewFolder: () => void;
 }
 
-export default function Toolbar({ filters, onOpenUpload, onOpenNewFolder }: ToolbarProps) {
+export default function Toolbar({ filters, onOpenUpload, onUploadFolder, onOpenNewFolder }: ToolbarProps) {
     const [searchQuery, setSearchQuery] = useState(filters.q || '');
+    const folderInputRef = useRef<HTMLInputElement>(null);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -84,6 +87,34 @@ export default function Toolbar({ filters, onOpenUpload, onOpenNewFolder }: Tool
                                 <UploadCloud className="size-4" />
                                 <span>Upload Files</span>
                             </Button>
+
+                            {onUploadFolder && (
+                                <>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => folderInputRef.current?.click()}
+                                        className="gap-2 border-emerald-600/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                                        title="Select a folder from your computer to upload directly"
+                                    >
+                                        <FolderUp className="size-4 text-emerald-600" />
+                                        <span>Upload Folder</span>
+                                    </Button>
+                                    <input
+                                        ref={folderInputRef}
+                                        type="file"
+                                        multiple
+                                        {...({ webkitdirectory: '', directory: '' } as Record<string, string>)}
+                                        onChange={(e) => {
+                                            if (e.target.files && e.target.files.length > 0) {
+                                                onUploadFolder(e.target.files);
+                                            }
+                                            e.target.value = '';
+                                        }}
+                                        className="hidden"
+                                    />
+                                </>
+                            )}
                         </>
                     )}
 

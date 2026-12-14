@@ -25,6 +25,8 @@ class FileController extends Controller
         $request->validate([
             'files' => ['required', 'array'],
             'files.*' => ['file', 'max:512000'], // 500 MB max per file
+            'relative_paths' => ['nullable', 'array'],
+            'relative_paths.*' => ['nullable', 'string', 'max:1000'],
             'folder_id' => ['nullable', 'exists:folders,id'],
             'project_id' => ['nullable', 'exists:projects,id'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -47,10 +49,74 @@ class FileController extends Controller
             }
         }
 
+        $relativePaths = $request->input('relative_paths', []);
+        $folderCache = [];
+        $createdFoldersCount = 0;
         $uploadedCount = 0;
         $totalBytes = 0;
 
-        foreach ($request->file('files') as $uploadedFile) {
+        foreach ($request->file('files') as $index => $uploadedFile) {
+            $targetFolderId = $folderId;
+
+            // Recreate folder hierarchy when uploading an entire folder (via webkitRelativePath)
+            $relativePath = is_array($relativePaths) ? (string) ($relativePaths[$index] ?? '') : '';
+            if ($relativePath !== '' && str_contains($relativePath, '/')) {
+                $segments = array_values(array_filter(
+                    explode('/', str_replace('\\', '/', $relativePath)),
+                    fn (string $s): bool => $s !== '' && $s !== '.' && $s !== '..'
+                ));
+
+                // Remove filename (last segment), leaving only folder segments
+                array_pop($segments);
+
+                $currentParentId = $folderId ? (int) $folderId : null;
+                $pathKey = (string) ($currentParentId ?? 'root');
+
+                foreach ($segments as $segment) {
+                    $pathKey .= '/'.$segment;
+
+                    if (isset($folderCache[$pathKey])) {
+                        $currentParentId = $folderCache[$pathKey];
+
+                        continue;
+                    }
+
+                    $subFolder = Folder::where('parent_id', $currentParentId)
+                        ->where('name', $segment)
+                        ->where('is_trashed', false)
+                        ->first();
+
+                    if ($subFolder && $subFolder->isLockedFor($user)) {
+                        return back()->with('error', "Access Denied: Cannot upload into locked folder '{$subFolder->name}'.");
+                    }
+
+                    if (! $subFolder) {
+                        $subFolder = Folder::create([
+                            'project_id' => $projectId,
+                            'parent_id' => $currentParentId,
+                            'name' => $segment,
+                            'color' => '#059669',
+                            'created_by' => $user?->id ?? 1,
+                            'updated_by' => $user?->id ?? 1,
+                        ]);
+                        $createdFoldersCount++;
+
+                        Activity::log(
+                            action: 'created_folder',
+                            subjectName: $subFolder->name,
+                            subjectType: 'Folder',
+                            subjectId: $subFolder->id,
+                            projectId: $projectId
+                        );
+                    }
+
+                    $folderCache[$pathKey] = $subFolder->id;
+                    $currentParentId = $subFolder->id;
+                }
+
+                $targetFolderId = $currentParentId;
+            }
+
             $originalName = $uploadedFile->getClientOriginalName();
             $extension = strtolower($uploadedFile->getClientOriginalExtension());
             $mimeType = $uploadedFile->getClientMimeType() ?: 'application/octet-stream';
@@ -64,8 +130,8 @@ class FileController extends Controller
             $counter = 1;
             $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
 
-            while (File::where('folder_id', $folderId)->where('name', $displayName)->where('is_trashed', false)->exists()) {
-                $displayName = "{$nameWithoutExt} ({$counter}).{$extension}";
+            while (File::where('folder_id', $targetFolderId)->where('name', $displayName)->where('is_trashed', false)->exists()) {
+                $displayName = $extension !== '' ? "{$nameWithoutExt} ({$counter}).{$extension}" : "{$nameWithoutExt} ({$counter})";
                 $counter++;
             }
 
@@ -83,7 +149,7 @@ class FileController extends Controller
 
             // Create File Record
             $file = File::create([
-                'folder_id' => $folderId,
+                'folder_id' => $targetFolderId,
                 'project_id' => $projectId,
                 'name' => $displayName,
                 'original_filename' => $originalName,
@@ -145,6 +211,10 @@ class FileController extends Controller
 
         if ($user) {
             $user->increment('storage_used_bytes', $totalBytes);
+        }
+
+        if ($createdFoldersCount > 0) {
+            return back()->with('success', "Uploaded {$createdFoldersCount} folder(s) and {$uploadedCount} file(s).");
         }
 
         return back()->with('success', "Successfully uploaded {$uploadedCount} file(s).");

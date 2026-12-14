@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import {
     ChevronDown,
     ChevronUp,
@@ -99,6 +99,47 @@ export default function DrivePage({
     const activeUploadFolder = uploadTargetFolder === undefined ? null : uploadTargetFolder ?? currentFolder;
     const activeNewFolderParent = newFolderParent === undefined ? null : newFolderParent ?? currentFolder;
 
+    const handleUploadFolder = (fileList: FileList) => {
+        const filesArray = Array.from(fileList);
+        if (filesArray.length === 0) {
+            toast.error('The selected folder has no files to upload.');
+            return;
+        }
+
+        const formData = new FormData();
+        filesArray.forEach((file) => {
+            formData.append('files[]', file);
+            formData.append('relative_paths[]', file.webkitRelativePath || file.name);
+        });
+
+        if (currentFolder?.id) {
+            formData.append('folder_id', currentFolder.id.toString());
+        }
+        if (currentProject?.id || currentFolder?.project_id) {
+            formData.append('project_id', String(currentProject?.id || currentFolder?.project_id));
+        }
+
+        const toastId = toast.loading(`Uploading folder (${filesArray.length} file(s))...`);
+
+        router.post('/files/upload', formData, {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                toast.dismiss(toastId);
+                const pageFlash = (page.props as any).flash as { success?: string; error?: string } | undefined;
+                if (pageFlash?.error) {
+                    toast.error(pageFlash.error);
+                    return;
+                }
+                toast.success(pageFlash?.success || `Uploaded ${filesArray.length} file(s) from folder.`);
+            },
+            onError: (errors) => {
+                toast.dismiss(toastId);
+                const firstError = Object.values(errors)[0] as string;
+                toast.error(firstError || 'Failed to upload folder.');
+            },
+        });
+    };
+
     return (
         <>
             <Head
@@ -156,6 +197,7 @@ export default function DrivePage({
                 <Toolbar
                     filters={filters}
                     onOpenUpload={() => setUploadTargetFolder(currentFolder)}
+                    onUploadFolder={handleUploadFolder}
                     onOpenNewFolder={() => setNewFolderParent(currentFolder)}
                 />
 

@@ -23,10 +23,12 @@ class FileController extends Controller
     public function upload(Request $request): RedirectResponse
     {
         $request->validate([
-            'files' => ['required', 'array'],
+            'files' => ['nullable', 'array', 'required_without:empty_folders'],
             'files.*' => ['file', 'max:512000'], // 500 MB max per file
             'relative_paths' => ['nullable', 'array'],
             'relative_paths.*' => ['nullable', 'string', 'max:1000'],
+            'empty_folders' => ['nullable', 'array', 'required_without:files'],
+            'empty_folders.*' => ['nullable', 'string', 'max:1000'],
             'folder_id' => ['nullable', 'exists:folders,id'],
             'project_id' => ['nullable', 'exists:projects,id'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -50,12 +52,40 @@ class FileController extends Controller
         }
 
         $relativePaths = $request->input('relative_paths', []);
+        $emptyFolders = $request->input('empty_folders', []);
         $folderCache = [];
         $createdFoldersCount = 0;
         $uploadedCount = 0;
         $totalBytes = 0;
 
-        foreach ($request->file('files') as $index => $uploadedFile) {
+        // First, ensure any explicitly listed (or empty) folder/subfolder paths exist
+        if (is_array($emptyFolders)) {
+            foreach ($emptyFolders as $folderPath) {
+                $segments = array_values(array_filter(
+                    explode('/', str_replace('\\', '/', (string) $folderPath)),
+                    fn (string $s): bool => $s !== '' && $s !== '.' && $s !== '..'
+                ));
+
+                if ($segments === []) {
+                    continue;
+                }
+
+                $resolved = $this->resolveFolderSegments(
+                    $segments,
+                    $folderId ? (int) $folderId : null,
+                    $projectId ? (int) $projectId : null,
+                    $user,
+                    $folderCache,
+                    $createdFoldersCount
+                );
+
+                if (is_string($resolved)) {
+                    return back()->with('error', $resolved);
+                }
+            }
+        }
+
+        foreach (($request->file('files') ?? []) as $index => $uploadedFile) {
             $targetFolderId = $folderId;
 
             // Recreate folder hierarchy when uploading an entire folder (via webkitRelativePath)
@@ -69,52 +99,22 @@ class FileController extends Controller
                 // Remove filename (last segment), leaving only folder segments
                 array_pop($segments);
 
-                $currentParentId = $folderId ? (int) $folderId : null;
-                $pathKey = (string) ($currentParentId ?? 'root');
+                if ($segments !== []) {
+                    $resolved = $this->resolveFolderSegments(
+                        $segments,
+                        $folderId ? (int) $folderId : null,
+                        $projectId ? (int) $projectId : null,
+                        $user,
+                        $folderCache,
+                        $createdFoldersCount
+                    );
 
-                foreach ($segments as $segment) {
-                    $pathKey .= '/'.$segment;
-
-                    if (isset($folderCache[$pathKey])) {
-                        $currentParentId = $folderCache[$pathKey];
-
-                        continue;
+                    if (is_string($resolved)) {
+                        return back()->with('error', $resolved);
                     }
 
-                    $subFolder = Folder::where('parent_id', $currentParentId)
-                        ->where('name', $segment)
-                        ->where('is_trashed', false)
-                        ->first();
-
-                    if ($subFolder && $subFolder->isLockedFor($user)) {
-                        return back()->with('error', "Access Denied: Cannot upload into locked folder '{$subFolder->name}'.");
-                    }
-
-                    if (! $subFolder) {
-                        $subFolder = Folder::create([
-                            'project_id' => $projectId,
-                            'parent_id' => $currentParentId,
-                            'name' => $segment,
-                            'color' => '#059669',
-                            'created_by' => $user?->id ?? 1,
-                            'updated_by' => $user?->id ?? 1,
-                        ]);
-                        $createdFoldersCount++;
-
-                        Activity::log(
-                            action: 'created_folder',
-                            subjectName: $subFolder->name,
-                            subjectType: 'Folder',
-                            subjectId: $subFolder->id,
-                            projectId: $projectId
-                        );
-                    }
-
-                    $folderCache[$pathKey] = $subFolder->id;
-                    $currentParentId = $subFolder->id;
+                    $targetFolderId = $resolved;
                 }
-
-                $targetFolderId = $currentParentId;
             }
 
             $originalName = $uploadedFile->getClientOriginalName();
@@ -218,6 +218,68 @@ class FileController extends Controller
         }
 
         return back()->with('success', "Successfully uploaded {$uploadedCount} file(s).");
+    }
+
+    /**
+     * Resolve or create nested folder segments and return the deepest folder ID or an error message.
+     *
+     * @param  array<int, string>  $segments
+     * @param  array<string, int>  $folderCache
+     */
+    protected function resolveFolderSegments(
+        array $segments,
+        ?int $baseFolderId,
+        ?int $projectId,
+        mixed $user,
+        array &$folderCache,
+        int &$createdFoldersCount,
+    ): int|string {
+        $currentParentId = $baseFolderId;
+        $pathKey = (string) ($currentParentId ?? 'root');
+
+        foreach ($segments as $segment) {
+            $pathKey .= '/'.$segment;
+
+            if (isset($folderCache[$pathKey])) {
+                $currentParentId = $folderCache[$pathKey];
+
+                continue;
+            }
+
+            $subFolder = Folder::where('parent_id', $currentParentId)
+                ->where('name', $segment)
+                ->where('is_trashed', false)
+                ->first();
+
+            if ($subFolder && $subFolder->isLockedFor($user)) {
+                return "Access Denied: Cannot upload into locked folder '{$subFolder->name}'.";
+            }
+
+            if (! $subFolder) {
+                $subFolder = Folder::create([
+                    'project_id' => $projectId,
+                    'parent_id' => $currentParentId,
+                    'name' => $segment,
+                    'color' => '#059669',
+                    'created_by' => $user?->id ?? 1,
+                    'updated_by' => $user?->id ?? 1,
+                ]);
+                $createdFoldersCount++;
+
+                Activity::log(
+                    action: 'created_folder',
+                    subjectName: $subFolder->name,
+                    subjectType: 'Folder',
+                    subjectId: $subFolder->id,
+                    projectId: $projectId
+                );
+            }
+
+            $folderCache[$pathKey] = $subFolder->id;
+            $currentParentId = $subFolder->id;
+        }
+
+        return (int) $currentParentId;
     }
 
     /**
